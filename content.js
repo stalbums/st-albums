@@ -148,6 +148,7 @@ window.SITE = {
           sizes: [ ["10 × 10 inch", 0, ""], ["8 × 8 inch", 0, ""] ],
           covers: ["Linen", "Suede & Velvet", "Photo", "Leatherette"],
           upgradeCovers: ["Duotone", "Silk", "Acrylic Cameo"],
+          coverPhotos: { "Photo": "images/covers/photo-bar-mitzvah.jpg" },  // this album only
           upgradedCover: 30,
           addedSpread: 15,
           box: 50,

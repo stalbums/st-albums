@@ -192,7 +192,7 @@ window.SITE = {
   // Pages show in this order. Put the pictures in images/album.
   albumPages: [
     "images/album/1.jpg",
-    "images/album/2.jpg",
+    "images/album/upsherin-collage.jpg",
     "images/album/3.jpg",
     "images/album/4.jpg",
     "images/album/5.jpg",

@@ -134,6 +134,7 @@
       if (st.upgrade) L.push([cv + ' (upgraded)', '+ ' + money(o.upgradedCover)]); else L.push([cv, '']);
       if (st.spreads) L.push(['Added spreads: ' + st.spreads + ' × ' + money(o.addedSpread), '+ ' + money(st.spreads * o.addedSpread)]);
       if (st.box && boxPrice() != null) L.push(['Box: ' + ((S.boxes || [])[st.boxIdx] || {}).name, '+ ' + money(o.box)]);
+      if (boxPrice() == null && (S.boxes || []).length) L.push(['Box: ' + ((S.boxes || [])[st.boxIdx] || {}).name, '']);
       return L;
     }
     function total() {
@@ -172,6 +173,29 @@
       }
       cv.appendChild(el('p', 'hint', 'Click a cover to see a sample.'));
 
+      if ((S.boxes || []).length) {
+        var bs = section('Box');
+        function picks() {
+          var bx = el('div', 'box-picks');
+          (S.boxes || []).forEach(function (b, i) {
+            var btn = el('button', 'box-pick'); btn.type = 'button'; btn.setAttribute('aria-pressed', i === st.boxIdx ? 'true' : 'false');
+            var im = new Image(); im.src = b.photo; im.alt = ''; btn.appendChild(im); btn.appendChild(el('span', null, b.name));
+            btn.onclick = function () { st.boxIdx = i; render(); showImg(b.photo, b.name); };
+            bx.appendChild(btn);
+          });
+          return bx;
+        }
+        if (boxPrice() != null) {
+          var t2 = el('label', 'toggle'), cb2 = el('input'); cb2.type = 'checkbox'; cb2.checked = st.box;
+          cb2.onchange = function () { st.box = cb2.checked; render(); if (st.box) { var b = (S.boxes || [])[st.boxIdx]; if (b) showImg(b.photo, b.name); } };
+          t2.appendChild(cb2); t2.appendChild(el('span', null, o.boxLabel || 'Add a box')); t2.appendChild(el('b', null, '+ ' + money(o.box))); bs.appendChild(t2);
+          if (st.box) bs.appendChild(picks());
+        } else {
+          bs.appendChild(picks());
+          bs.appendChild(el('p', 'hint', 'Click a box to see it.'));
+        }
+      }
+
       var ex = section('Extras');
       if (o.addedSpread != null) {
         var sp = el('div', 'stepper'); sp.appendChild(el('span', null, 'Added spreads'));
@@ -181,21 +205,6 @@
         pl.onclick = function () { st.spreads = Math.min(50, st.spreads + 1); render(); };
         ctl.appendChild(mi); ctl.appendChild(n); ctl.appendChild(pl); sp.appendChild(ctl);
         sp.appendChild(el('b', null, '+ ' + money(o.addedSpread) + ' each')); ex.appendChild(sp);
-      }
-      if (boxPrice() != null) {
-        var t2 = el('label', 'toggle'), cb2 = el('input'); cb2.type = 'checkbox'; cb2.checked = st.box;
-        cb2.onchange = function () { st.box = cb2.checked; render(); if (st.box) { var b = (S.boxes || [])[st.boxIdx]; if (b) showImg(b.photo, b.name); } };
-        t2.appendChild(cb2); t2.appendChild(el('span', null, o.boxLabel || 'Add a box')); t2.appendChild(el('b', null, '+ ' + money(o.box))); ex.appendChild(t2);
-        if (st.box) {
-          var bx = el('div', 'box-picks');
-          (S.boxes || []).forEach(function (b, i) {
-            var btn = el('button', 'box-pick'); btn.type = 'button'; btn.setAttribute('aria-pressed', i === st.boxIdx ? 'true' : 'false');
-            var im = new Image(); im.src = b.photo; im.alt = ''; btn.appendChild(im); btn.appendChild(el('span', null, b.name));
-            btn.onclick = function () { st.boxIdx = i; render(); showImg(b.photo, b.name); };
-            bx.appendChild(btn);
-          });
-          ex.appendChild(bx);
-        }
       }
 
       var sum = el('div', 'summary'); sum.appendChild(el('span', 'k', 'Your selection'));

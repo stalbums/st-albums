@@ -216,7 +216,7 @@
         ps.appendChild(inp);
         ps.appendChild(el('p', 'hint', 'We will confirm the lettering and layout with you before printing.'));
       }
-      if (st.pers === 2) ps.appendChild(el('p', 'hint', 'Send us your logo after you submit your inquiry, and we will place it on the cover.'));
+      if (st.pers === 2) ps.appendChild(el('p', 'logo-note', 'Send us your logo after you submit your inquiry, and we will place it on the cover.'));
 
       var ex = section('Extras');
       if (o.addedSpread != null) {

@@ -37,7 +37,7 @@ window.SITE = {
     "Linen":          [ ["", "images/covers/linen.jpg"] ],
     "Suede & Velvet": [ ["", "images/covers/suede-velvet.jpg"] ],
     "Leatherette":    [ ["", "images/covers/leatherette.jpg"] ],
-    "Photo":          [ ["", "images/covers/photo.jpg"] ],
+    "Photo":          [ ["", "images/covers/photo-album.jpg"] ],
     "Duotone":        [ ["", "images/covers/duotone.jpg"] ],
     "Silk":           [ ["", "images/covers/silk.jpg"] ],
     "Acrylic":        [ ["", "images/covers/acrylic.jpg"] ],

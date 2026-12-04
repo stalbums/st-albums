@@ -73,7 +73,7 @@
 
   function makeBuilder(host, a, oi, onBack) {
     var o = a.options[oi], single = a.options.length === 1;
-    var st = { size: 0, upgrade: false, cover: 0, color: 0, spreads: 0, box: false, boxIdx: 0 };
+    var st = { size: 0, upgrade: false, cover: 0, color: 0, spreads: 0, box: false, boxIdx: 0, pers: 0, persText: '' };
     var wrap = el('div', 'builder'), pv = el('div', 'preview'), frame = el('div', 'pv-frame'), cap = el('p', 'pv-cap');
     pv.appendChild(frame); pv.appendChild(cap);
     var col = el('div', 'config');
@@ -135,11 +135,22 @@
       if (st.spreads) L.push(['Added spreads: ' + st.spreads + ' × ' + money(o.addedSpread), '+ ' + money(st.spreads * o.addedSpread)]);
       if (st.box && boxPrice() != null) L.push(['Box: ' + ((S.boxes || [])[st.boxIdx] || {}).name, '+ ' + money(o.box)]);
       if (boxPrice() == null && (S.boxes || []).length) L.push(['Box: ' + ((S.boxes || [])[st.boxIdx] || {}).name, '']);
+      if (st.pers === 1) L.push(['Cover text: ' + (st.persText.trim() ? '"' + st.persText.trim() + '"' : '(to be confirmed)'), '']);
+      if (st.pers === 2) L.push(['Cover logo: will send logo', '']);
       return L;
     }
     function total() {
       return o.price + (o.sizes[st.size][1] || 0) + (st.upgrade ? o.upgradedCover : 0) + st.spreads * o.addedSpread + (st.box && boxPrice() != null ? o.box : 0);
     }
+
+    var sumEl = null;
+    function buildSummary() {
+      var sum = el('div', 'summary'); sum.appendChild(el('span', 'k', 'Your selection'));
+      lines().forEach(function (l) { var r = el('div', 'row'); r.appendChild(el('span', null, l[0])); r.appendChild(el('b', null, l[1])); sum.appendChild(r); });
+      var tr = el('div', 'row total'); tr.appendChild(el('span', null, 'Estimated total')); tr.appendChild(el('b', null, money(total()))); sum.appendChild(tr);
+      return sum;
+    }
+    function refreshSummary() { if (!sumEl || !sumEl.parentNode) return; var n = buildSummary(); sumEl.parentNode.replaceChild(n, sumEl); sumEl = n; }
 
     function render() {
       col.innerHTML = '';
@@ -196,6 +207,17 @@
         }
       }
 
+      var ps = section('Personalize the cover');
+      ps.appendChild(chips(['No text', 'Add text', 'Add a logo'], st.pers, function (i) { st.pers = i; render(); }));
+      if (st.pers === 1) {
+        var inp = el('input', 'pers-input'); inp.type = 'text'; inp.id = 'pers-text-' + a.slug; inp.maxLength = 60;
+        inp.placeholder = 'Names, date or initials, e.g. Ari & Miri'; inp.value = st.persText; inp.setAttribute('aria-label', 'Text for the cover');
+        inp.oninput = function () { st.persText = inp.value; refreshSummary(); };
+        ps.appendChild(inp);
+        ps.appendChild(el('p', 'hint', 'We will confirm the lettering and layout with you before printing.'));
+      }
+      if (st.pers === 2) ps.appendChild(el('p', 'hint', 'Send us your logo after you submit your inquiry, and we will place it on the cover.'));
+
       var ex = section('Extras');
       if (o.addedSpread != null) {
         var sp = el('div', 'stepper'); sp.appendChild(el('span', null, 'Added spreads'));
@@ -207,10 +229,7 @@
         sp.appendChild(el('b', null, '+ ' + money(o.addedSpread) + ' each')); ex.appendChild(sp);
       }
 
-      var sum = el('div', 'summary'); sum.appendChild(el('span', 'k', 'Your selection'));
-      lines().forEach(function (l) { var r = el('div', 'row'); r.appendChild(el('span', null, l[0])); r.appendChild(el('b', null, l[1])); sum.appendChild(r); });
-      var tr = el('div', 'row total'); tr.appendChild(el('span', null, 'Estimated total')); tr.appendChild(el('b', null, money(total()))); sum.appendChild(tr);
-      col.appendChild(sum);
+      sumEl = buildSummary(); col.appendChild(sumEl);
 
       var go = el('button', 'btn', 'Continue to inquiry'); go.type = 'button';
       go.onclick = function () {

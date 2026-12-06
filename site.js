@@ -219,7 +219,7 @@
         inp.placeholder = 'Names, date, or initials'; inp.value = st.persText; inp.setAttribute('aria-label', 'Text for the cover');
         inp.oninput = function () { st.persText = inp.value; refreshSummary(); };
         ps.appendChild(inp);
-        ps.appendChild(el('p', 'hint pers-note', 'We will confirm the lettering and layout with you before printing.'));
+        ps.appendChild(el('p', 'hint pers-note', 'We will confirm the font, size, and layout with you before printing.'));
       }
       if (st.pers === 2) ps.appendChild(el('p', 'hint pers-note', 'Please send your logo together with all your photos, and we will place it on the cover.'));
 

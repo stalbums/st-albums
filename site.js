@@ -73,7 +73,7 @@
 
   function makeBuilder(host, a, oi, onBack) {
     var o = a.options[oi], single = a.options.length === 1;
-    var st = { size: 0, upgrade: false, cover: 0, color: 0, spreads: 0, box: false, boxIdx: 0, pers: 0, persText: '' };
+    var st = { size: 0, upgrade: false, cover: -1, color: 0, spreads: 0, box: false, boxIdx: -1, pers: 0, persText: '' };
     var wrap = el('div', 'builder'), pv = el('div', 'preview'), frame = el('div', 'pv-frame'), cap = el('p', 'pv-cap');
     pv.appendChild(frame); pv.appendChild(cap);
     var col = el('div', 'config');
@@ -100,7 +100,7 @@
     }
     var incl = o.covers || [], ups = o.upgradeCovers || [];
     function coverColors(name) { var ov = o.coverPhotos && o.coverPhotos[name]; return ov ? [['', ov]] : ((S.covers || {})[name]) || []; }
-    function coverName() { return st.upgrade ? ups[st.cover] : incl[st.cover]; }
+    function coverName() { if (st.cover < 0) return null; return st.upgrade ? ups[st.cover] : incl[st.cover]; }
     function showCover() { var c = coverName(), k = coverColors(c)[st.color]; showImg(k ? k[1] : '', c + (k && k[0] ? ' · ' + k[0] : '')); }
 
     function chips(list, sel, onPick, extra) {
@@ -128,13 +128,14 @@
     function boxPrice() { return o.box != null ? o.box : null; }
 
     function lines() {
-      var L = [[o.name, money(o.price)]], sz = o.sizes[st.size], k = coverColors(coverName())[st.color];
+      var L = [[o.name, money(o.price)]], sz = o.sizes[st.size], cn = coverName(), k = cn ? coverColors(cn)[st.color] : null;
       L.push(['Size: ' + sz[0], sz[1] ? '+ ' + money(sz[1]) : '']);
-      var cv = 'Cover: ' + coverName() + (k && k[0] ? ' · ' + k[0] : '');
+      var cv = 'Cover: ' + (cn ? cn + (k && k[0] ? ' · ' + k[0] : '') : 'not chosen yet');
       if (st.upgrade) L.push([cv + ' (upgraded)', '+ ' + money(o.upgradedCover)]); else L.push([cv, '']);
       if (st.spreads) L.push(['Added spreads: ' + st.spreads + ' × ' + money(o.addedSpread), '+ ' + money(st.spreads * o.addedSpread)]);
-      if (st.box && boxPrice() != null) L.push(['Box: ' + ((S.boxes || [])[st.boxIdx] || {}).name, '+ ' + money(o.box)]);
-      if (boxPrice() == null && (S.boxes || []).length) L.push(['Box: ' + ((S.boxes || [])[st.boxIdx] || {}).name, '']);
+      var bn = st.boxIdx >= 0 ? ((S.boxes || [])[st.boxIdx] || {}).name : 'not chosen yet';
+      if (st.box && boxPrice() != null) L.push(['Box: ' + bn, '+ ' + money(o.box)]);
+      if (boxPrice() == null && (S.boxes || []).length) L.push(['Box: ' + bn, '']);
       if (st.pers === 1) L.push(['Cover text: ' + (st.persText.trim() ? '"' + st.persText.trim() + '"' : '(to be confirmed)'), '']);
       if (st.pers === 2) L.push(['Cover logo: will send logo', '']);
       return L;
@@ -156,7 +157,11 @@
       col.innerHTML = '';
       var h = el('div', 'cfg-head');
       if (onBack) { var bk = el('button', 'back-link', '← Back to both options'); bk.type = 'button'; bk.onclick = onBack; h.appendChild(bk); }
-      h.appendChild(el(single ? 'h1' : 'h2', 'script', single ? a.name : o.name));
+      var ttl = el(single ? 'h1' : 'h2', 'script album-title', single ? a.name : o.name);
+      ttl.tabIndex = 0; ttl.setAttribute('role', 'button'); ttl.title = 'Show the album photo';
+      ttl.onclick = function () { showImg(o.photo || a.photo, o.photo ? o.name : a.name); };
+      ttl.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ttl.onclick(); } };
+      h.appendChild(ttl);
       if (single) h.appendChild(el('p', 'lead', a.short));
       col.appendChild(h);
 
@@ -171,15 +176,15 @@
       function pickCover(i) { st.cover = i; st.color = 0; render(); showCover(); }
       if (!st.upgrade) {
         cv.appendChild(chips(incl, st.cover, pickCover));
-        cv.appendChild(swatches(coverName()));
+        if (coverName()) cv.appendChild(swatches(coverName()));
       }
       if (ups.length && o.upgradedCover != null) {
         var t = el('label', 'toggle'), cb = el('input'); cb.type = 'checkbox'; cb.checked = st.upgrade;
-        cb.onchange = function () { st.upgrade = cb.checked; st.cover = 0; st.color = 0; render(); showCover(); };
+        cb.onchange = function () { st.upgrade = cb.checked; st.cover = -1; st.color = 0; render(); };
         t.appendChild(cb); t.appendChild(el('span', null, 'Upgrade cover')); t.appendChild(el('b', null, '+ ' + money(o.upgradedCover))); cv.appendChild(t);
         if (st.upgrade) {
           cv.appendChild(chips(ups, st.cover, pickCover));
-          cv.appendChild(swatches(coverName()));
+          if (coverName()) cv.appendChild(swatches(coverName()));
         }
       }
       cv.appendChild(el('p', 'hint', 'Click a cover to see a sample.'));
@@ -198,7 +203,7 @@
         }
         if (boxPrice() != null) {
           var t2 = el('label', 'toggle'), cb2 = el('input'); cb2.type = 'checkbox'; cb2.checked = st.box;
-          cb2.onchange = function () { st.box = cb2.checked; render(); if (st.box) { var b = (S.boxes || [])[st.boxIdx]; if (b) showImg(b.photo, b.name); } };
+          cb2.onchange = function () { st.box = cb2.checked; if (!st.box) st.boxIdx = -1; render(); };
           t2.appendChild(cb2); t2.appendChild(el('span', null, o.boxLabel || 'Add a box')); t2.appendChild(el('b', null, '+ ' + money(o.box))); bs.appendChild(t2);
           if (st.box) bs.appendChild(picks());
         } else {

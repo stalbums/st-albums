@@ -216,7 +216,7 @@
       ps.appendChild(chips(['No text', 'Add text', 'Add a logo'], st.pers, function (i) { st.pers = i; render(); }));
       if (st.pers === 1) {
         var inp = el('input', 'pers-input'); inp.type = 'text'; inp.id = 'pers-text-' + a.slug; inp.maxLength = 60;
-        inp.placeholder = 'Names, date or initials, e.g. Ari & Miri'; inp.value = st.persText; inp.setAttribute('aria-label', 'Text for the cover');
+        inp.placeholder = 'Names, date, or initials'; inp.value = st.persText; inp.setAttribute('aria-label', 'Text for the cover');
         inp.oninput = function () { st.persText = inp.value; refreshSummary(); };
         ps.appendChild(inp);
         ps.appendChild(el('p', 'hint pers-note', 'We will confirm the lettering and layout with you before printing.'));

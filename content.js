@@ -128,6 +128,7 @@ window.SITE = {
           sizes: [ ["8 × 8 inch", 0, ""], ["10 × 10 inch", 0, ""] ],
           covers: ["Linen", "Suede & Velvet", "Photo", "Leatherette"],
           upgradeCovers: ["Duotone", "Silk", "Acrylic Cameo"],
+          coverPhotos: { "Acrylic Cameo": "images/covers/acrylic-cameo-chussen.jpg" },  // this album only
           upgradedCover: 30,
           addedSpread: 15,
           box: null,

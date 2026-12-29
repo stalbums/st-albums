@@ -63,6 +63,8 @@
     e.preventDefault();
     if(!f.checkValidity()){f.reportValidity();return;}
     if(/claude|localhost/.test(location.hostname)||location.protocol==='file:'){thanks();return;}
+    var subj=f.querySelector('input[name="_subject"]'), nm=(document.getElementById('f-name').value||'').trim(), sel=document.getElementById('f-type');
+    if(subj) subj.value='New inquiry – '+(nm||'Customer')+' – '+(sel&&sel.selectedIndex>=0?sel.options[sel.selectedIndex].text:'Album');
     btn.disabled=true; btn.textContent='Sending...';
     fetch('https://formsubmit.co/ajax/esty8546@gmail.com',{method:'POST',headers:{'Accept':'application/json'},body:new FormData(f)})
       .then(function(r){return r.json().catch(function(){return {};});})

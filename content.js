@@ -196,12 +196,12 @@ window.SITE = {
     "images/album/upsherin-collage.jpg",
     "images/album/3.jpg",
     "images/album/bar-fam.jpg",
+    "images/album/8.jpg",
     "images/album/4.jpg",
     "images/album/ym-bar.jpg",
     "images/album/bm-jump.jpg",
     "images/album/5.jpg",
-    "images/album/kallah.jpg",
-    "images/album/8.jpg"
+    "images/album/kallah.jpg"
   ],
 
   // ---- The Process ----

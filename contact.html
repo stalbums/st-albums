@@ -52,9 +52,24 @@
   </div>
 </section>
 <script>
-document.getElementById('inq').addEventListener('submit',function(e){
-  if(/claude|localhost/.test(location.hostname)||location.protocol==='file:'){e.preventDefault();document.getElementById('sent').hidden=false;}
-});
+(function(){
+  var f=document.getElementById('inq'), btn=f.querySelector('button[type="submit"]'), done=document.getElementById('sent');
+  function thanks(){
+    Array.prototype.forEach.call(f.querySelectorAll('label, button'),function(x){x.hidden=true;});
+    done.textContent="Thank you! Your inquiry was sent. We'll be in touch soon."; done.hidden=false;
+    try{sessionStorage.removeItem('st-order');}catch(e){}
+  }
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    if(!f.checkValidity()){f.reportValidity();return;}
+    if(/claude|localhost/.test(location.hostname)||location.protocol==='file:'){thanks();return;}
+    btn.disabled=true; btn.textContent='Sending...';
+    fetch('https://formsubmit.co/ajax/esty8546@gmail.com',{method:'POST',headers:{'Accept':'application/json'},body:new FormData(f)})
+      .then(function(r){return r.json().catch(function(){return {};});})
+      .then(function(){thanks();})
+      .catch(function(){f.submit();});
+  });
+})();
 </script>
 <div class="closing"><p class="script" data-k="closing"></p></div>
 </main>

@@ -65,11 +65,13 @@
     if(/claude|localhost/.test(location.hostname)||location.protocol==='file:'){thanks();return;}
     var subj=f.querySelector('input[name="_subject"]'), nm=(document.getElementById('f-name').value||'').trim(), sel=document.getElementById('f-type');
     if(subj) subj.value='New inquiry – '+(nm||'Customer')+' – '+(sel&&sel.selectedIndex>=0?sel.options[sel.selectedIndex].text:'Album');
-    btn.disabled=true; btn.textContent='Sending...';
-    fetch('https://formsubmit.co/ajax/esty8546@gmail.com',{method:'POST',headers:{'Accept':'application/json'},body:new FormData(f)})
-      .then(function(r){return r.json().catch(function(){return {};});})
-      .then(function(){thanks();})
-      .catch(function(){f.submit();});
+    var url='https://formsubmit.co/ajax/esty8546@gmail.com', data=new FormData(f);
+    // Show thank-you instantly; the email is delivered in the background (keeps going even if they leave the page)
+    thanks();
+    try{
+      fetch(url,{method:'POST',headers:{'Accept':'application/json'},body:data,keepalive:true})
+        .catch(function(){ try{navigator.sendBeacon(url,data);}catch(e){} });
+    }catch(e){ try{navigator.sendBeacon(url,data);}catch(e2){} }
   });
 })();
 </script>

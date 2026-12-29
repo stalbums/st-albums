@@ -195,6 +195,7 @@ window.SITE = {
     "images/album/1.jpg",
     "images/album/upsherin-collage.jpg",
     "images/album/3.jpg",
+    "images/album/bar-fam.jpg",
     "images/album/4.jpg",
     "images/album/ym-bar.jpg",
     "images/album/bm-jump.jpg",
